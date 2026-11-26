@@ -40,7 +40,30 @@ public class DataInitializer {
             List<String> empresas = new ArrayList<>(nombresEmpresas);
 
             List<Pasajero> pasajeros = new ArrayList<>();
-            for (int i = 1; i <= 100; i++) {
+
+            //Los primeros 13 son los mismos pasajeros que usa la app Android (DataP y DataViajes).
+            //El 1 es la cuenta de prueba pasajero@belmonte.cl (mismo email que en ms-auth).
+            String[][] deLaApp = {
+                    {"David Patricio Hernandez Valenzuela", "pasajero@belmonte.cl", "+56 9 1234 5678"},
+                    {"Matías Castro", "pasajero2@ejemplo.test", "+56 9 5555 1002"},
+                    {"Andrés Lira", "pasajero3@ejemplo.test", "+56 9 5555 1003"},
+                    {"Isabel Mora", "pasajero4@ejemplo.test", "+56 9 5555 1004"},
+                    {"Paula Díaz", "pasajero5@ejemplo.test", "+56 9 5555 1006"},
+                    {"Diego Fuentes", "pasajero6@ejemplo.test", "+56 9 7766 5544"},
+                    {"Lucía Paredes", "pasajero7@ejemplo.test", "+56 9 5555 1007"},
+                    {"Ana Soto", "pasajero8@ejemplo.test", "+56 9 5555 1008"},
+                    {"Tomás Herrera", "pasajero9@ejemplo.test", "+56 9 5555 1009"},
+                    {"Felipe Ortiz", "pasajero10@ejemplo.test", "+56 9 5555 1010"},
+                    {"Sofía Lagos", "pasajero11@ejemplo.test", "+56 9 5555 1011"},
+                    {"Valentina Rojas", "pasajero12@ejemplo.test", "+56 9 5555 1001"},
+                    {"Camila Reyes", "pasajero13@ejemplo.test", "+56 9 5555 1005"}
+            };
+            for (String[] p : deLaApp) {
+                pasajeros.add(new Pasajero(null, p[0], p[1], p[2], empresas.get(0), true));
+            }
+
+            //el resto se genera al azar (ids 14..100)
+            for (int i = deLaApp.length + 1; i <= 100; i++) {
                 pasajeros.add(new Pasajero(
                         null,
                         faker.name().fullName(),
