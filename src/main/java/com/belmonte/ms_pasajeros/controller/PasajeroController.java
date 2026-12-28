@@ -7,6 +7,8 @@ import com.belmonte.ms_pasajeros.dto.PasajeroResponseDTO;
 import com.belmonte.ms_pasajeros.security.UsuarioSesion;
 import com.belmonte.ms_pasajeros.service.PasajeroService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,11 +29,15 @@ public class PasajeroController {
     }
 
     //***CRUD***
-    //GET /pasajeros
+    //GET /pasajeros?pagina=0&tamano=100
     @GetMapping
-    public ResponseEntity<List<PasajeroResponseDTO>> getTodos(UsuarioSesion usuario) {
+    public ResponseEntity<List<PasajeroResponseDTO>> getTodos(
+            @RequestParam(defaultValue = "0") @Min(0) int pagina,
+            @RequestParam(defaultValue = "100") @Min(1) @Max(200) int tamano,
+            UsuarioSesion usuario
+    ) {
         usuario.exigirAdmin();
-        return ResponseEntity.ok(pasajeroService.mostrarPasajeros());
+        return ResponseEntity.ok(pasajeroService.mostrarPasajeros(pagina, tamano));
     }
 
     //GET /pasajeros/id  (ficha completa: solo ese pasajero o el administrador; 404 si no existe)
@@ -107,20 +113,26 @@ public class PasajeroController {
         return ResponseEntity.ok(pasajeroService.validarPasajero(id));
     }
 
-    //GET /pasajeros/activos
+    //GET /pasajeros/activos?pagina=0&tamano=100
     @GetMapping("activos")
-    public ResponseEntity<List<PasajeroResponseDTO>> getActivos(UsuarioSesion usuario) {
-        usuario.exigirAdmin();
-        return ResponseEntity.ok(pasajeroService.mostrarActivos());
-    }
-
-    //GET /pasajeros/empresa/{empresa}  (busqueda parcial, sin distinguir mayusculas)
-    @GetMapping("empresa/{empresa}")
-    public ResponseEntity<List<PasajeroResponseDTO>> getPorEmpresa(
-            @PathVariable String empresa,
+    public ResponseEntity<List<PasajeroResponseDTO>> getActivos(
+            @RequestParam(defaultValue = "0") @Min(0) int pagina,
+            @RequestParam(defaultValue = "100") @Min(1) @Max(200) int tamano,
             UsuarioSesion usuario
     ) {
         usuario.exigirAdmin();
-        return ResponseEntity.ok(pasajeroService.mostrarPorEmpresa(empresa));
+        return ResponseEntity.ok(pasajeroService.mostrarActivos(pagina, tamano));
+    }
+
+    //GET /pasajeros/empresa/{empresa}?pagina=0&tamano=100  (busqueda parcial, sin distinguir mayusculas)
+    @GetMapping("empresa/{empresa}")
+    public ResponseEntity<List<PasajeroResponseDTO>> getPorEmpresa(
+            @PathVariable String empresa,
+            @RequestParam(defaultValue = "0") @Min(0) int pagina,
+            @RequestParam(defaultValue = "100") @Min(1) @Max(200) int tamano,
+            UsuarioSesion usuario
+    ) {
+        usuario.exigirAdmin();
+        return ResponseEntity.ok(pasajeroService.mostrarPorEmpresa(empresa, pagina, tamano));
     }
 }

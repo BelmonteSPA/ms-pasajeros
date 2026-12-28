@@ -9,6 +9,8 @@ import com.belmonte.ms_pasajeros.model.Pasajero;
 import com.belmonte.ms_pasajeros.repository.PasajeroRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -56,10 +58,10 @@ public class PasajeroService {
     }
 
     //***CRUD***
-    //GET /pasajeros
-    public List<PasajeroResponseDTO> mostrarPasajeros() {
+    //GET /pasajeros?pagina=0&tamano=100
+    public List<PasajeroResponseDTO> mostrarPasajeros(int pagina, int tamano) {
         return pasajeroRepository
-                .findAll()
+                .findAll(PageRequest.of(pagina, tamano, Sort.by("idPasajero")))
                 .stream()
                 .map(this::mapToDTO)
                 .collect(Collectors.toList());
@@ -139,18 +141,21 @@ public class PasajeroService {
     }
 
     //GET /pasajeros/activos
-    public List<PasajeroResponseDTO> mostrarActivos() {
+    public List<PasajeroResponseDTO> mostrarActivos(int pagina, int tamano) {
         return pasajeroRepository
-                .findByActivoTrue()
+                .findByActivoTrue(PageRequest.of(pagina, tamano, Sort.by("idPasajero")))
                 .stream()
                 .map(this::mapToDTO)
                 .collect(Collectors.toList());
     }
 
     //GET /pasajeros/empresa/{empresa}
-    public List<PasajeroResponseDTO> mostrarPorEmpresa(String empresa) {
+    public List<PasajeroResponseDTO> mostrarPorEmpresa(String empresa, int pagina, int tamano) {
         return pasajeroRepository
-                .findByEmpresaContainingIgnoreCase(empresa)
+                .findByEmpresaContainingIgnoreCase(
+                        empresa,
+                        PageRequest.of(pagina, tamano, Sort.by("nombre", "idPasajero"))
+                )
                 .stream()
                 .map(this::mapToDTO)
                 .collect(Collectors.toList());

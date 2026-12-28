@@ -1,28 +1,22 @@
 package com.belmonte.ms_pasajeros.repository;
 
 import com.belmonte.ms_pasajeros.model.Pasajero;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 public interface PasajeroRepository extends JpaRepository<Pasajero, Long> {
 
-    //***EXTRAS***
-    //Buscar por email (unico)
-    Optional<Pasajero> findByEmail(String email);
-
     //Verificar si un email ya esta registrado
     boolean existsByEmail(String email);
 
+    //***EXTRAS***
     //Buscar pasajeros activos
-    List<Pasajero> findByActivoTrue();
+    List<Pasajero> findByActivoTrue(Pageable pagina);
 
-    //Buscar por empresa
-    @Query("SELECT p FROM Pasajero p WHERE LOWER(p.empresa) LIKE LOWER(CONCAT('%', :empresa, '%')) ORDER BY p.nombre")
-    List<Pasajero> findByEmpresaContainingIgnoreCase(@Param("empresa") String empresa);
+    //Buscar por una parte del nombre de la empresa. Spring trata % y _ como texto, no como comodines
+    List<Pasajero> findByEmpresaContainingIgnoreCase(String empresa, Pageable pagina);
 }
