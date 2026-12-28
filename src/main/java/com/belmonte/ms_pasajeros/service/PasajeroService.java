@@ -1,5 +1,6 @@
 package com.belmonte.ms_pasajeros.service;
 
+import com.belmonte.ms_pasajeros.dto.PasajeroContactoDTO;
 import com.belmonte.ms_pasajeros.dto.PasajeroRequestDTO;
 import com.belmonte.ms_pasajeros.dto.PasajeroResponseDTO;
 import com.belmonte.ms_pasajeros.exception.EmailDuplicadoException;
@@ -66,6 +67,16 @@ public class PasajeroService {
     //GET /pasajeros/id
     public PasajeroResponseDTO mostrarPorId(Long id) {
         return mapToDTO(buscarOFallar(id));
+    }
+
+    //GET /pasajeros/id sin sesion  (lo llaman los otros microservicios)
+    public PasajeroContactoDTO mostrarContacto(Long id) {
+        Pasajero pasajero = buscarOFallar(id);
+        return new PasajeroContactoDTO(
+                pasajero.getIdPasajero(),
+                pasajero.getNombre(),
+                pasajero.getTelefono()
+        );
     }
 
     //POST /pasajeros
