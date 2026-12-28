@@ -10,7 +10,6 @@ viaje.
 
 - Java 25 / Spring Boot 4.0.6
 - MySQL + Spring Data JPA, migraciones con Flyway
-- Spring Cloud (cliente Eureka, desactivado por ahora)
 - JUnit 5, MockMvc, Mockito y H2 para las pruebas
 
 ## Reglas de negocio
