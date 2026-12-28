@@ -1,5 +1,6 @@
 package com.belmonte.ms_pasajeros.controller;
 
+import com.belmonte.ms_pasajeros.dto.EstadoDTO;
 import com.belmonte.ms_pasajeros.dto.PasajeroContactoDTO;
 import com.belmonte.ms_pasajeros.dto.PasajeroRequestDTO;
 import com.belmonte.ms_pasajeros.dto.PasajeroResponseDTO;
@@ -79,7 +80,7 @@ public class PasajeroController {
         return ResponseEntity.ok(pasajeroService.editar(id, dto));
     }
 
-    //DELETE /pasajeros/id
+    //DELETE /pasajeros/id  (borra sus datos personales; el id se conserva para el historial)
     @DeleteMapping("{id}")
     public ResponseEntity<Void> deletePasajero(@PathVariable Long id, UsuarioSesion usuario) {
         usuario.exigirAdmin();
@@ -88,12 +89,15 @@ public class PasajeroController {
     }
 
     //***EXTRAS***
-    //PATCH /pasajeros/id/estado
-    //alterna el estado: si esta activo (1) pasa a inactivo (0) y viceversa
+    //PATCH /pasajeros/id/estado  body: {"activo": false}
     @PatchMapping("{id}/estado")
-    public ResponseEntity<PasajeroResponseDTO> patchEstado(@PathVariable Long id, UsuarioSesion usuario) {
+    public ResponseEntity<PasajeroResponseDTO> patchEstado(
+            @PathVariable Long id,
+            @Valid @RequestBody EstadoDTO dto,
+            UsuarioSesion usuario
+    ) {
         usuario.exigirAdmin();
-        return ResponseEntity.ok(pasajeroService.cambiarEstado(id));
+        return ResponseEntity.ok(pasajeroService.cambiarEstado(id, dto.getActivo()));
     }
 
     //GET /pasajeros/id/validar

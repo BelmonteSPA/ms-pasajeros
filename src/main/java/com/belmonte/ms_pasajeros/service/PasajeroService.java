@@ -44,7 +44,8 @@ public class PasajeroService {
                 dto.getEmail(),
                 dto.getTelefono(),
                 dto.getEmpresa(),
-                true
+                true,
+                null
         );
     }
 
@@ -108,19 +109,27 @@ public class PasajeroService {
     }
 
     //DELETE /pasajeros/id
+    //borra los datos de la persona, pero conserva el id: sus viajes y reclamos lo siguen necesitando
     public void borrar(Long id) {
-        if (!pasajeroRepository.existsById(id)) {
-            throw new PasajeroNoEncontradoException(id);
-        }
-        pasajeroRepository.deleteById(id);
+        Pasajero pasajero = buscarOFallar(id);
+        pasajero.setNombre("Pasajero eliminado");
+        pasajero.setEmail("eliminado-" + id + "@belmonte.invalid"); //.invalid nunca es un correo real
+        pasajero.setTelefono(null);
+        pasajero.setEmpresa(null);
+        pasajero.setActivo(false);
+        pasajeroRepository.save(pasajero);
+        log.info(">>> Datos personales del pasajero {} eliminados", id);
     }
 
     //***EXTRAS***
-    //PATCH /pasajeros/id/estado  (alterna activo <-> inactivo)
-    public PasajeroResponseDTO cambiarEstado(Long id) {
+    //PATCH /pasajeros/id/estado
+    //recibe el valor final: suspender dos veces lo deja suspendido, no lo vuelve a habilitar
+    public PasajeroResponseDTO cambiarEstado(Long id, boolean activo) {
         Pasajero pasajero = buscarOFallar(id);
-        pasajero.setActivo(!pasajero.isActivo());
-        return mapToDTO(pasajeroRepository.save(pasajero));
+        pasajero.setActivo(activo);
+        PasajeroResponseDTO guardado = mapToDTO(pasajeroRepository.save(pasajero));
+        log.info(">>> Pasajero {} queda {}", id, activo ? "activo" : "suspendido");
+        return guardado;
     }
 
     //GET /pasajeros/id/validar  (lo consume ms-viajes via Feign)

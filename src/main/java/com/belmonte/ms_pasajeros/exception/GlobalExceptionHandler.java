@@ -1,5 +1,7 @@
 package com.belmonte.ms_pasajeros.exception;
 
+import org.springframework.dao.ConcurrencyFailureException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -56,6 +58,14 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(mensaje(ex.getMessage()));
+    }
+
+    //409 - dos cambios a la vez: gana el primero
+    @ExceptionHandler({DataIntegrityViolationException.class, ConcurrencyFailureException.class})
+    public ResponseEntity<Map<String, String>> handleCambioSimultaneo() {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(mensaje("Alguien hizo un cambio al mismo tiempo. Actualiza los datos del pasajero antes de reintentar"));
     }
 
     //400 - cualquier otra regla de negocio
